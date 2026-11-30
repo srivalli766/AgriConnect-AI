@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product | AgriConnect AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f1;
+            color: #263b30;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #285c3d;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718078;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d7e1d8;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #39764f;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button, .back-btn {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #285c3d;
+            color: white;
+        }
+
+        .back-btn {
+            background: #e9f0e8;
+            color: #285c3d;
+        }
+
+        button:hover {
+            background: #19462d;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🌱 Add New Product</h1>
+        <p>List your agricultural products on AgriConnect AI.</p>
+    </div>
+
+    <div class="form-card">
+
+        <form method="POST" action="{{ url_for('add_product') }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="crop_name">Crop Name *</label>
+                    <input type="text" id="crop_name"
+                           name="crop_name" required
+                           placeholder="e.g. Tomato">
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity *</label>
+                    <input type="number" id="quantity"
+                           name="quantity" min="0.01"
+                           step="0.01" required
+                           placeholder="e.g. 100">
+                </div>
+
+                <div class="form-group">
+                    <label for="unit">Unit *</label>
+                    <select id="unit" name="unit" required>
+                        <option value="">Select unit</option>
+                        <option value="kg">Kilogram (kg)</option>
+                        <option value="quintal">Quintal</option>
+                        <option value="ton">Ton</option>
+                        <option value="bag">Bag</option>
+                        <option value="piece">Piece</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quality">Quality</label>
+                    <input type="text" id="quality"
+                           name="quality"
+                           placeholder="e.g. Grade A">
+                </div>
+
+                <div class="form-group">
+                    <label for="expected_price">Expected Price (₹)</label>
+                    <input type="number" id="expected_price"
+                           name="expected_price"
+                           min="0" step="0.01"
+                           placeholder="e.g. 30">
+                </div>
+
+                <div class="form-group">
+                    <label for="minimum_price">Minimum Price (₹)</label>
+                    <input type="number" id="minimum_price"
+                           name="minimum_price"
+                           min="0" step="0.01"
+                           placeholder="e.g. 25">
+                </div>
+
+                <div class="form-group">
+                    <label for="harvest_date">Harvest Date</label>
+                    <input type="date" id="harvest_date"
+                           name="harvest_date">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="description">Product Description</label>
+                    <textarea id="description"
+                              name="description"
+                              placeholder="Describe your crop..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="buttons">
+                <button type="submit">Add Product</button>
+
+                <a href="{{ url_for('farmer_dashboard') }}"
+                   class="back-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

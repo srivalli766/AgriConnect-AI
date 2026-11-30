@@ -1,0 +1,139 @@
+
+/* =================================
+   AGRICONNECT AI - GLOBAL STYLING
+================================= */
+
+:root {
+    --primary-green: #287a45;
+    --dark-green: #174d2d;
+    --light-green: #eaf5ec;
+    --accent-green: #91c788;
+    --text-dark: #26382b;
+    --background: #f5f8f3;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text-dark);
+    background: var(--background);
+}
+
+/* =================================
+   AUTHENTICATION PAGES
+================================= */
+
+.auth-page {
+    min-height: 100vh;
+    background: linear-gradient(
+        135deg,
+        #e8f3e8,
+        #f8faf5,
+        #dceedd
+    );
+}
+
+.auth-card {
+    background: var(--white);
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(30, 80, 45, 0.12);
+    border: 1px solid #e5eee5;
+    margin: 30px 0;
+}
+
+.auth-card h2 {
+    color: var(--dark-green);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.auth-card p {
+    margin-bottom: 20px;
+}
+
+/* =================================
+   FORM ELEMENTS
+================================= */
+
+.form-label {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.form-control {
+    padding: 12px 14px;
+    border-radius: 9px;
+    border: 1px solid #d5dfd5;
+    background: #fcfdfb;
+}
+
+.form-control:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(40, 122, 69, 0.12);
+}
+
+/* =================================
+   BUTTONS
+================================= */
+
+.btn-success {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    padding: 12px;
+    border-radius: 9px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-success:hover {
+    background: var(--dark-green);
+    border-color: var(--dark-green);
+    transform: translateY(-1px);
+}
+
+/* =================================
+   LINKS
+================================= */
+
+a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a:hover {
+    color: var(--dark-green);
+    text-decoration: underline;
+}
+
+/* =================================
+   ALERT MESSAGES
+================================= */
+
+.alert {
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 576px) {
+
+    .auth-card {
+        padding: 25px 20px;
+        margin: 15px 0;
+    }
+
+    .auth-card h2 {
+        font-size: 24px;
+    }
+}

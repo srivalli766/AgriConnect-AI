@@ -1,7 +1,19 @@
+
+# Python cache files
 __pycache__/
 *.py[cod]
+*.pyc
+
+# Virtual environments
 venv/
 .venv/
+
+# Environment variables and secrets
 .env
+
+# IDE settings
 .idea/
 .vscode/
+
+# Uploaded files
+uploads/*
