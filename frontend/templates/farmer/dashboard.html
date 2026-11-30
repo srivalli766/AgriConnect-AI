@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farmer Dashboard | AgriConnect AI</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        /* PROFILE SECTION */
+        .profile-card {
+            width: 100%;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-sizing: border-box;
+            background: #ffffff;
+            border-radius: 16px;
+        }
+
+        .profile-card h3 {
+            color: #244c38;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .profile-item {
+            min-width: 0;
+        }
+
+        .profile-item small {
+            display: block;
+            color: #718078;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .profile-item strong {
+            display: block;
+            color: #263b30;
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* RESPONSIVE PROFILE */
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 18px;
+            }
+
+            .profile-card {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* HEADER LOCATION */
+        .farmer-location {
+            color: #718078;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .farmer-description {
+            color: #718078;
+            font-size: 14px;
+        }
+
+        /* SAMPLE DATA LABEL */
+        .sample-note {
+            display: block;
+            color: #89958e;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="farmer-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            🌿
+            <span>AgriConnect</span>
+        </div>
+
+        <nav class="side-nav">
+
+            <a href="#overview" class="nav-item selected">
+                <i class="bi bi-grid-fill"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#analytics" class="nav-item">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Growth Analytics</span>
+            </a>
+
+            <a href="#plant-health" class="nav-item">
+                <i class="bi bi-flower1"></i>
+                <span>Plant Health</span>
+            </a>
+
+            <a href="#watering" class="nav-item">
+                <i class="bi bi-droplet-fill"></i>
+                <span>Watering</span>
+            </a>
+
+            <a href="#fertilizer" class="nav-item">
+                <i class="bi bi-moisture"></i>
+                <span>Fertilizer</span>
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <a href="#assistant" class="nav-item">
+                <i class="bi bi-robot"></i>
+                <span>AI Assistant</span>
+            </a>
+
+            <a href="#weather" class="nav-item">
+                <i class="bi bi-cloud-sun"></i>
+                <span>Weather</span>
+            </a>
+
+            <a href="#farm-overview" class="nav-item">
+                <i class="bi bi-geo-alt"></i>
+                <span>Farm Overview</span>
+            </a>
+
+            <a href="#profile" class="nav-item">
+                <i class="bi bi-person-circle"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout">
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Logout</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="dashboard-header" id="overview">
+
+            <div>
+                <h1>Hi, {{ farmer.name }}!</h1>
+
+                <p class="farmer-location">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    {{ farmer.location or 'Location not added' }}
+                </p>
+
+                <p class="farmer-description">
+                    Your farm performance overview. Here's today's update.
+                </p>
+            </div>
+
+            <div class="user-profile">
+
+                <div class="user-avatar">🌱</div>
+
+                <div>
+                    <strong>{{ farmer.name }}</strong>
+                    <small>Farmer Account</small>
+                </div>
+
+                <i class="bi bi-chevron-down"></i>
+
+            </div>
+
+        </header>
+
+
+        <!-- FARMER PROFILE -->
+        <section class="card-box profile-card" id="profile">
+
+            <h3>
+                <i class="bi bi-person-circle"></i>
+                My Profile
+            </h3>
+
+            <div class="profile-grid">
+
+                <div class="profile-item">
+                    <small>Farmer Name</small>
+                    <strong>{{ farmer.name }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Email Address</small>
+                    <strong>{{ farmer.email }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Phone Number</small>
+                    <strong>{{ farmer.phone }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Farm Location</small>
+                    <strong>{{ farmer.location or 'Location not added' }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Farming Details</small>
+                    <strong>{{ farmer.farming_details or 'Details not added' }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Preferred Language</small>
+                    <strong>{{ farmer.preferred_language or 'English' }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DASHBOARD GRID -->
+        <section class="dashboard-grid">
+
+            <!-- WEATHER -->
+            <div class="card-box weather-card" id="weather">
+
+                <h3>Partly Cloudy</h3>
+
+                <div class="weather-content">
+
+                    <div class="weather-main">
+                        <div class="weather-icon">🌤️</div>
+                        <div class="temperature">24°</div>
+                        <span>Weather Overview</span>
+                    </div>
+
+                    <div class="weather-details">
+
+                        <div class="weather-detail">
+                            <span><i class="bi bi-thermometer-half"></i> Temperature</span>
+                            <strong>24 °C</strong>
+                        </div>
+
+                        <div class="weather-detail">
+                            <span><i class="bi bi-wind"></i> Wind</span>
+                            <strong>3 m/s</strong>
+                        </div>
+
+                        <div class="weather-detail">
+                            <span><i class="bi bi-droplet"></i> Humidity</span>
+                            <strong>80%</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <small class="sample-note">Illustrative weather values</small>
+
+            </div>
+
+
+            <!-- FARM OVERVIEW -->
+            <div class="card-box farm-map" id="farm-overview">
+
+                <div class="map-top">
+                    <span><i class="bi bi-layers"></i></span>
+                    <span><i class="bi bi-search"></i></span>
+                </div>
+
+                <div class="farm-info">
+
+                    <h3>Area 1: Rice Field</h3>
+
+                    <div class="farm-dates">
+
+                        <div>
+                            <small>Planting Date</small>
+                            <strong>24 Aug 2026</strong>
+                        </div>
+
+                        <div>
+                            <small>Harvest Date</small>
+                            <strong>12 Dec 2026</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="crop-health">
+
+                        <div>
+                            <span>Crop Health</span>
+                            <strong>87%</strong>
+                        </div>
+
+                        <div class="progress">
+                            <div style="width:87%"></div>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <h4>Sensor Log</h4>
+
+                    <div class="sensor-row">
+                        <span>Temperature</span>
+                        <strong>24 °C</strong>
+                    </div>
+
+                    <div class="sensor-row">
+                        <span>Humidity</span>
+                        <strong>80%</strong>
+                    </div>
+
+                    <div class="sensor-row">
+                        <span>Soil Moisture</span>
+                        <strong>68%</strong>
+                    </div>
+
+                </div>
+
+                <div class="map-controls">
+                    <span>+</span>
+                    <span>−</span>
+                </div>
+
+                <small class="sample-note">Illustrative farm and sensor data</small>
+
+            </div>
+
+
+            <!-- PLANT HEALTH -->
+            <div class="card-box stat-card" id="plant-health">
+
+                <div class="card-heading">
+                    <span class="card-icon">
+                        <i class="bi bi-flower1"></i>
+                    </span>
+
+                    <h3>Plant Health</h3>
+                </div>
+
+                <div class="stat-value">
+                    95%
+                    <small>Illustrative value</small>
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVE CROP ZONES -->
+            <div class="card-box stat-card">
+
+                <div class="card-heading">
+                    <span class="card-icon">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </span>
+
+                    <h3>Active Crop Zones</h3>
+                </div>
+
+                <div class="stat-value">
+                    9
+                    <small>Sample zones</small>
+                </div>
+
+            </div>
+
+
+            <!-- SOIL STATUS -->
+            <div class="card-box soil-card">
+
+                <h3>Soil Nutrient Status</h3>
+
+                <p>Sample nutrient information</p>
+
+                <div class="soil-status">
+                    <div class="soil-graphic"></div>
+                    <strong>Sample Status</strong>
+                </div>
+
+                <small class="sample-note">Not based on actual soil testing</small>
+
+            </div>
+
+
+            <!-- GROWTH ANALYTICS -->
+            <div class="card-box growth-card" id="analytics">
+
+                <h3>Growth Analytics</h3>
+
+                <p>Sample growth information</p>
+
+                <div class="growth-gauge">
+
+                    <svg viewBox="0 0 300 175">
+
+                        <path d="M 25 150 A 125 125 0 0 1 275 150"
+                              fill="none"
+                              stroke="#e3eee8"
+                              stroke-width="14"
+                              stroke-linecap="round"/>
+
+                        <path d="M 25 150 A 125 125 0 0 1 264 88"
+                              fill="none"
+                              stroke="#27a778"
+                              stroke-width="14"
+                              stroke-linecap="round"/>
+
+                    </svg>
+
+                    <div class="gauge-value">
+                        <strong>87%</strong>
+                        <span>Sample Growth Level</span>
+                    </div>
+
+                </div>
+
+                <div class="growth-stats">
+
+                    <div>
+                        <strong>92</strong>
+                        <small>Max</small>
+                    </div>
+
+                    <div>
+                        <strong>72</strong>
+                        <small>Min</small>
+                    </div>
+
+                    <div>
+                        <strong>64</strong>
+                        <small>Avg</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- AI ASSISTANT -->
+            <div class="card-box assistant-card" id="assistant">
+
+                <div class="assistant-heading">
+                    <h3>AI Assistant</h3>
+                    <i class="bi bi-three-dots"></i>
+                </div>
+
+                <div class="assistant-message">
+
+                    <p>Hello {{ farmer.name }}! Welcome to AgriConnect AI.</p>
+
+                    <p>I can help you with:</p>
+
+                    <ul>
+                        <li>Crop recommendations</li>
+                        <li>Fertilizer guidance</li>
+                        <li>Plant health information</li>
+                        <li>Weather-based farming suggestions</li>
+                    </ul>
+
+                </div>
+
+                <div class="assistant-input">
+                    <span>+</span>
+                    <input type="text" placeholder="Ask anything..." disabled>
+                    <i class="bi bi-send"></i>
+                </div>
+
+                <small>AI suggestions should be verified before application.</small>
+
+            </div>
+
+
+            <!-- WATERING -->
+            <div class="card-box control-card" id="watering">
+
+                <i class="bi bi-droplet icon-large"></i>
+
+                <h3>Watering</h3>
+
+                <p>Watering schedule information</p>
+
+                <span class="status-label">Monitoring</span>
+
+            </div>
+
+
+            <!-- FERTILIZER -->
+            <div class="card-box control-card" id="fertilizer">
+
+                <i class="bi bi-moisture icon-large"></i>
+
+                <h3>Fertilizer Application</h3>
+
+                <p>Track fertilizer application levels</p>
+
+                <span class="status-label">View Status</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            AgriConnect AI © 2026 | Smart Farming Dashboard
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
