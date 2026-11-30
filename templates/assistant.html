@@ -1,0 +1,997 @@
+?variant="standard" id="73519" title="AgriConnect AI – Complete Assistant Frontend"}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriConnect AI | Farmer Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f6ef;
+            color: #29432e;
+        }
+
+        header {
+            background: #285334;
+            color: white;
+            padding: 25px 6%;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 15px;
+            color: #e0eddf;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .assistant-card {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+        }
+
+        .assistant-card h2 {
+            font-size: 26px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #617263;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .selection-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd9ca;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: #367748;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .suggestions button {
+            border: 1px solid #d5e5d2;
+            background: #edf5e9;
+            color: #315d39;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .suggestions button:hover {
+            background: #dcebd8;
+        }
+
+        .chat-box {
+            height: 420px;
+            overflow-y: auto;
+            border: 1px solid #dce7da;
+            border-radius: 13px;
+            padding: 16px;
+            background: #fff;
+            margin-bottom: 18px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 17px;
+            margin-bottom: 13px;
+            border-radius: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 15px;
+        }
+
+        .bot-message {
+            background: #eaf3e7;
+            color: #304333;
+            margin-right: auto;
+        }
+
+        .user-message {
+            background: #326740;
+            color: white;
+            margin-left: auto;
+        }
+
+        .typing {
+            color: #718174;
+            font-style: italic;
+            margin: 10px 0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+        }
+
+        .send-btn {
+            background: #326740;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .send-btn:hover {
+            background: #244e30;
+        }
+
+        .voice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .voice-controls select {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .voice-controls button {
+            background: #326740;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+        .voice-controls button:hover {
+            background: #244e30;
+        }
+
+        .voice-controls .stop-btn {
+            background: #a4473e;
+        }
+
+        .voice-controls .stop-btn:hover {
+            background: #85362e;
+        }
+
+        .voice-status {
+            font-size: 13px;
+            margin-top: 12px;
+            color: #54705a;
+            min-height: 18px;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #788779;
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+
+        @media(max-width: 650px) {
+            .selection-area {
+                grid-template-columns: 1fr;
+            }
+
+            .assistant-card {
+                padding: 18px;
+            }
+
+            .chat-box {
+                height: 400px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .input-area {
+                flex-direction: column;
+            }
+
+            .send-btn {
+                width: 100%;
+            }
+
+            .voice-controls {
+                flex-direction: column;
+            }
+
+            .voice-controls button {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>🌾 AgriConnect AI</h1>
+    <p>Intelligent Farmer Assistant</p>
+</header>
+
+<div class="container">
+
+    <div class="assistant-card">
+
+        <h2>🤖 Ask AgriConnect AI</h2>
+
+        <p class="description">
+            Get information about agricultural market prices,
+            Minimum Support Price (MSP), crop trends and
+            agricultural information in English and Kannada.
+        </p>
+
+        <!-- QUESTION AND CROP SELECTION -->
+
+        <div class="selection-area">
+
+            <div class="field">
+
+                <label for="questionSelect">
+                    What would you like to know?
+                </label>
+
+                <select id="questionSelect">
+
+                    <option value="">Select a question</option>
+
+                    <option value="What is MSP?">
+                        Understand MSP
+                    </option>
+
+                    <option value="Which crop has the highest price?">
+                        Highest-priced crop
+                    </option>
+
+                    <option value="Which crop has the lowest price?">
+                        Lowest-priced crop
+                    </option>
+
+                    <option value="Which crops are above MSP?">
+                        Crops above MSP
+                    </option>
+
+                    <option value="Which crops are below MSP?">
+                        Crops below MSP
+                    </option>
+
+                    <option value="Show crop price trends">
+                        Crop price trends
+                    </option>
+
+                    <option value="Which crop should I grow next season?">
+                        Crop guidance
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="cropSelect">
+                    Select a crop
+                </label>
+
+                <select id="cropSelect">
+                    <option value="">Loading crops...</option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- QUICK QUESTIONS -->
+
+        <div class="suggestions">
+
+            <button onclick="askSuggestion('What is MSP?')">
+                What is MSP?
+            </button>
+
+            <button onclick="askSuggestion('Which crop has the highest price?')">
+                Highest crop price
+            </button>
+
+            <button onclick="askSuggestion('Which crops are below MSP?')">
+                Crops below MSP
+            </button>
+
+            <button onclick="askSuggestion('Show crop price trends')">
+                Price trends
+            </button>
+
+        </div>
+
+        <!-- CHAT WINDOW -->
+
+        <div class="chat-box" id="chatBox" aria-live="polite">
+
+            <div class="message bot-message">
+                Namaste! 🌱 Welcome to AgriConnect AI.
+
+                I can help you explore crop prices, MSP and market trends.
+
+                You can type your question or use the microphone
+                to ask in English or Kannada.
+            </div>
+
+        </div>
+
+        <!-- MESSAGE INPUT -->
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="questionInput"
+                placeholder="Type your agriculture question..."
+                autocomplete="off"
+            >
+
+            <button
+                type="button"
+                id="sendBtn"
+                class="send-btn"
+            >
+                Send
+            </button>
+
+        </div>
+
+        <!-- VOICE CONTROLS -->
+
+        <div class="voice-controls">
+
+            <select id="languageSelect" aria-label="Select language">
+
+                <option value="en-IN">English</option>
+
+                <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+
+            </select>
+
+            <button
+                type="button"
+                id="micBtn"
+            >
+                🎤 Speak
+            </button>
+
+            <button
+                type="button"
+                id="stopBtn"
+                class="stop-btn"
+            >
+                🔇 Stop Voice
+            </button>
+
+        </div>
+
+        <p class="voice-status" id="voiceStatus">
+            Select a language to start.
+        </p>
+
+        <p class="note">
+            Market information is based on the available dataset
+            dated 28 November 2026. Prices are shown per quintal.
+            The dataset contains three days of price observations,
+            not a long-term price forecast. Crop guidance is
+            informational and should be checked against local
+            agricultural advice.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // =====================================================
+    // ELEMENT REFERENCES
+    // =====================================================
+
+    const chatBox = document.getElementById("chatBox");
+
+    const questionInput =
+        document.getElementById("questionInput");
+
+    const questionSelect =
+        document.getElementById("questionSelect");
+
+    const cropSelect =
+        document.getElementById("cropSelect");
+
+    const sendBtn =
+        document.getElementById("sendBtn");
+
+    const languageSelect =
+        document.getElementById("languageSelect");
+
+    const micBtn =
+        document.getElementById("micBtn");
+
+    const stopBtn =
+        document.getElementById("stopBtn");
+
+    const voiceStatus =
+        document.getElementById("voiceStatus");
+
+
+    // =====================================================
+    // VARIABLES
+    // =====================================================
+
+    let isSending = false;
+    let recognition = null;
+    let isListening = false;
+
+    const CHAT_API = "/api/assistant/chat";
+
+
+    // =====================================================
+    // ADD MESSAGE
+    // =====================================================
+
+    function addMessage(message, type) {
+
+        const messageDiv = document.createElement("div");
+
+        messageDiv.className =
+            "message " +
+            (type === "user"
+                ? "user-message"
+                : "bot-message");
+
+        messageDiv.textContent = message;
+
+        chatBox.appendChild(messageDiv);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    }
+
+
+    // =====================================================
+    // LOAD CROPS
+    // =====================================================
+
+    async function loadCrops() {
+
+        try {
+
+            const response = await fetch("/api/crops");
+
+            if (!response.ok) {
+                throw new Error("Unable to load crops");
+            }
+
+            const crops = await response.json();
+
+            cropSelect.innerHTML =
+                '<option value="">Select a crop</option>';
+
+            crops.forEach(crop => {
+
+                const commodity = crop["Commodity"];
+
+                if (!commodity) return;
+
+                const option = document.createElement("option");
+
+                option.value = commodity;
+
+                option.textContent = commodity;
+
+                cropSelect.appendChild(option);
+
+            });
+
+        } catch (error) {
+
+            cropSelect.innerHTML =
+                '<option value="">Unable to load crops</option>';
+
+            console.error("Crop loading error:", error);
+
+        }
+
+    }
+
+
+    // =====================================================
+    // QUESTION DROPDOWN
+    // =====================================================
+
+    questionSelect.addEventListener("change", function() {
+
+        if (this.value) {
+
+            questionInput.value = this.value;
+
+            questionInput.focus();
+
+        }
+
+    });
+
+
+    // =====================================================
+    // CROP DROPDOWN
+    // =====================================================
+
+    cropSelect.addEventListener("change", function() {
+
+        if (this.value) {
+
+            questionInput.value =
+                "What is the price of " + this.value + "?";
+
+            questionInput.focus();
+
+        }
+
+    });
+
+
+    // =====================================================
+    // QUICK QUESTIONS
+    // =====================================================
+
+    function askSuggestion(question) {
+
+        questionInput.value = question;
+
+        sendMessage();
+
+    }
+
+
+    // =====================================================
+    // SEND MESSAGE TO FLASK
+    // =====================================================
+
+    async function sendMessage() {
+
+        const question = questionInput.value.trim();
+
+        if (!question || isSending) {
+            return;
+        }
+
+        isSending = true;
+
+        sendBtn.disabled = true;
+
+        sendBtn.textContent = "Sending...";
+
+        addMessage(question, "user");
+
+        questionInput.value = "";
+
+        questionSelect.value = "";
+
+        cropSelect.value = "";
+
+        const typing = document.createElement("div");
+
+        typing.className = "typing";
+
+        typing.textContent =
+            "AgriConnect AI is thinking...";
+
+        chatBox.appendChild(typing);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+
+            const response = await fetch(CHAT_API, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    message: question,
+
+                    language: languageSelect.value === "kn-IN"
+                        ? "Kannada"
+                        : "English"
+
+                })
+
+            });
+
+            const data = await response.json();
+
+            typing.remove();
+
+            if (!response.ok) {
+
+                addMessage(
+                    data.error || "Unable to process your question.",
+                    "bot"
+                );
+
+                return;
+
+            }
+
+            const answer =
+                data.reply || "Sorry, no answer was received.";
+
+            addMessage(answer, "bot");
+
+            speakResponse(answer);
+
+        } catch (error) {
+
+            typing.remove();
+
+            addMessage(
+                "Unable to connect to AgriConnect AI. Please check whether Flask is running.",
+                "bot"
+            );
+
+            console.error("Assistant API error:", error);
+
+        } finally {
+
+            isSending = false;
+
+            sendBtn.disabled = false;
+
+            sendBtn.textContent = "Send";
+
+            questionInput.focus();
+
+        }
+
+    }
+
+
+    // =====================================================
+    // SEND BUTTON
+    // =====================================================
+
+    sendBtn.addEventListener("click", sendMessage);
+
+
+    // =====================================================
+    // ENTER KEY
+    // =====================================================
+
+    questionInput.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+
+            sendMessage();
+
+        }
+
+    });
+
+
+    // =====================================================
+    // VOICE INPUT
+    // =====================================================
+
+    function startVoiceInput() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            voiceStatus.textContent =
+                "Speech recognition is unavailable. Please use Google Chrome.";
+
+            addMessage(
+                "Your browser does not support speech recognition. Please try Chrome.",
+                "bot"
+            );
+
+            return;
+
+        }
+
+        if (isListening) {
+            return;
+        }
+
+        if (isSending) {
+            voiceStatus.textContent =
+                "Please wait until the current response is received.";
+            return;
+        }
+
+        if (recognition) {
+
+            try {
+                recognition.abort();
+            } catch (error) {
+                console.log(error);
+            }
+
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang = languageSelect.value;
+
+        recognition.continuous = false;
+
+        recognition.interimResults = false;
+
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = function() {
+
+            isListening = true;
+
+            micBtn.textContent = "🎤 Listening...";
+
+            voiceStatus.textContent =
+                languageSelect.value === "kn-IN"
+                    ? "ಕೇಳುತ್ತಿದ್ದೇನೆ... ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಹೇಳಿ."
+                    : "Listening... Please speak your question.";
+
+        };
+
+
+        recognition.onresult = function(event) {
+
+            const spokenText =
+                event.results[0][0].transcript;
+
+            questionInput.value = spokenText;
+
+            voiceStatus.textContent =
+                "Recognized: " + spokenText;
+
+            sendMessage();
+
+        };
+
+
+        recognition.onerror = function(event) {
+
+            const errors = {
+
+                "not-allowed":
+                    "Microphone permission denied. Allow microphone access in Chrome.",
+
+                "no-speech":
+                    "No speech detected. Please try again.",
+
+                "network":
+                    "Speech recognition network error. Check your internet connection.",
+
+                "audio-capture":
+                    "No microphone was detected."
+
+            };
+
+            voiceStatus.textContent =
+                errors[event.error] ||
+                "Voice recognition error: " + event.error;
+
+        };
+
+
+        recognition.onend = function() {
+
+            isListening = false;
+
+            micBtn.textContent = "🎤 Speak";
+
+        };
+
+
+        try {
+
+            recognition.start();
+
+        } catch (error) {
+
+            isListening = false;
+
+            micBtn.textContent = "🎤 Speak";
+
+            voiceStatus.textContent =
+                "Unable to start microphone. Please try again.";
+
+            console.error("Microphone error:", error);
+
+        }
+
+    }
+
+
+    // =====================================================
+    // VOICE RESPONSE
+    // =====================================================
+
+    function speakResponse(message) {
+
+        if (!("speechSynthesis" in window)) {
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech =
+            new SpeechSynthesisUtterance(message);
+
+        speech.lang = languageSelect.value;
+
+        speech.rate = 0.9;
+
+        speech.pitch = 1;
+
+        speech.volume = 1;
+
+        const voices = window.speechSynthesis.getVoices();
+
+        const preferredVoice = voices.find(voice =>
+            voice.lang.toLowerCase() ===
+            languageSelect.value.toLowerCase()
+        );
+
+        if (preferredVoice) {
+
+            speech.voice = preferredVoice;
+
+        }
+
+        speech.onerror = function(event) {
+
+            console.error("Speech output error:", event.error);
+
+        };
+
+        window.speechSynthesis.speak(speech);
+
+    }
+
+
+    // =====================================================
+    // STOP SPEAKING AND LISTENING
+    // =====================================================
+
+    function stopSpeaking() {
+
+        if (recognition && isListening) {
+
+            recognition.stop();
+
+        }
+
+        if ("speechSynthesis" in window) {
+
+            window.speechSynthesis.cancel();
+
+        }
+
+        voiceStatus.textContent =
+            "Voice playback and listening stopped.";
+
+    }
+
+
+    // =====================================================
+    // LANGUAGE CHANGE
+    // =====================================================
+
+    languageSelect.addEventListener("change", function() {
+
+        if (recognition && isListening) {
+
+            recognition.stop();
+
+        }
+
+        if ("speechSynthesis" in window) {
+
+            window.speechSynthesis.cancel();
+
+        }
+
+        voiceStatus.textContent =
+            this.value === "kn-IN"
+                ? "ಕನ್ನಡ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ."
+                : "English language selected.";
+
+    });
+
+
+    // =====================================================
+    // BUTTON EVENTS
+    // =====================================================
+
+    micBtn.addEventListener("click", startVoiceInput);
+
+    stopBtn.addEventListener("click", stopSpeaking);
+
+
+    // =====================================================
+    // INITIALIZE
+    // =====================================================
+
+    loadCrops();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriConnect AI | Farmer Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f1;
+            color: #243b2b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #173f2a, #34764a);
+            color: white;
+            padding: 25px 5%;
+        }
+
+        .header-content {
+            max-width: 1500px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin-top: 6px;
+            color: #d9eadc;
+            font-size: 14px;
+        }
+
+        .header-badge {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 17px;
+            border-radius: 25px;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-heading h2 {
+            font-size: 23px;
+            color: #203c2a;
+        }
+
+        .section-heading p {
+            color: #7b8b7e;
+            font-size: 13px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            min-width: 0;
+            min-height: 145px;
+            border: 1px solid #e8eee7;
+            box-shadow: 0 5px 18px rgba(30, 65, 40, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-label {
+            color: #78877b;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #24623a;
+            font-size: 27px;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .card .sub-value {
+            color: #718073;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .card-icon {
+            font-size: 23px;
+            margin-bottom: 12px;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-bottom: 30px;
+        }
+
+        .chart-box,
+        .table-box {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e8eee7;
+            box-shadow: 0 5px 18px rgba(30, 65, 40, 0.05);
+            min-width: 0;
+        }
+
+        .chart-box h3,
+        .table-box h3 {
+            font-size: 18px;
+            color: #263f2d;
+            margin-bottom: 20px;
+        }
+
+        .chart-description {
+            color: #89958b;
+            font-size: 12px;
+            margin-top: -12px;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            height: 340px;
+            position: relative;
+        }
+
+        .msp-container {
+            height: 620px;
+            position: relative;
+        }
+
+        select {
+            padding: 12px 14px;
+            border: 1px solid #d5e0d5;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 400px;
+            background: #fbfdfb;
+            color: #314735;
+            outline: none;
+            font-size: 14px;
+        }
+
+        select:focus {
+            border-color: #398451;
+        }
+
+        .table-box {
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .table-count {
+            background: #eaf4eb;
+            color: #347548;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 600px;
+        }
+
+        th {
+            background: #edf5ed;
+            color: #35543b;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #edf1ed;
+            font-size: 13px;
+            color: #526255;
+        }
+
+        tr:hover td {
+            background: #f8fbf7;
+        }
+
+        .above,
+        .below,
+        .equal {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .above {
+            color: #237443;
+            background: #e5f5e9;
+        }
+
+        .below {
+            color: #b4483d;
+            background: #fff0ed;
+        }
+
+        .equal {
+            color: #9b7620;
+            background: #fff6dc;
+        }
+
+        #error {
+            color: #c0392b;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        footer {
+            background: #173f2a;
+            color: #d5e5d7;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .insight-card {
+            background: #f3f8f2;
+            border: 1px solid #e0ebdf;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .insight-card h4 {
+            color: #28613b;
+            margin-bottom: 10px;
+        }
+
+        .insight-card p {
+            color: #657568;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* CROP ARRIVAL AND PRICE INSIGHTS */
+
+        .arrival-section {
+            margin-bottom: 30px;
+        }
+
+        .arrival-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+
+        .arrival-controls label {
+            color: #526255;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .arrival-controls select {
+            margin: 0;
+        }
+
+        .arrival-insight {
+            background: #f3f8f2;
+            border: 1px solid #e0ebdf;
+            border-radius: 12px;
+            padding: 18px;
+            color: #526255;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .arrival-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .arrival-stat {
+            background: #fbfdfb;
+            border: 1px solid #e8eee7;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .arrival-stat span {
+            display: block;
+            color: #78877b;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .arrival-stat strong {
+            color: #24623a;
+            font-size: 18px;
+        }
+
+        .arrival-note {
+            color: #89958b;
+            font-size: 12px;
+            line-height: 1.5;
+            margin-top: 16px;
+        }
+
+        /* MARKET COMPARISON */
+
+        .comparison-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .comparison-controls select {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #d5e0d5;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fbfdfb;
+    color: #314735;
+}
+
+        .comparison-controls button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #286b40;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .comparison-controls button:hover {
+            background: #1d5632;
+        }
+
+        #marketComparisonResult {
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        .comparison-table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #edf1ed;
+            text-align: left;
+        }
+
+        @media (max-width: 1150px) {
+            .cards {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .msp-container {
+                height: 650px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 25px 4%;
+            }
+
+            header {
+                padding: 22px 4%;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .card {
+                padding: 17px;
+                min-height: 130px;
+            }
+
+            .card h2 {
+                font-size: 21px;
+            }
+
+            .chart-box,
+            .table-box {
+                padding: 17px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .msp-container {
+                height: 650px;
+            }
+
+            .section-heading h2 {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>🌾 AgriConnect AI</h1>
+                <p>AI-Powered Agricultural Market Intelligence</p>
+            </div>
+
+            <div class="header-badge">
+                📊 Farmer Market Dashboard
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="section-heading">
+            <h2>Market Overview</h2>
+            <p>Market data report: 28 November 2026</p>
+        </div>
+
+        <p id="error"></p>
+
+        <!-- KPI CARDS -->
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-icon">🌱</div>
+                <p class="card-label">Total Crops</p>
+                <h2 id="totalCrops">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🌾</div>
+                <p class="card-label">Crop Categories</p>
+                <h2 id="categories">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">💰</div>
+                <p class="card-label">Average Market Price</p>
+                <h2 id="averagePrice">Loading...</h2>
+                <p class="sub-value">Per quintal</p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📈</div>
+                <p class="card-label">Highest Price Crop</p>
+                <h2 id="highestCrop">Loading...</h2>
+                <p class="sub-value" id="highestPrice"></p>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">📉</div>
+                <p class="card-label">Lowest Price Crop</p>
+                <h2 id="lowestCrop">Loading...</h2>
+                <p class="sub-value" id="lowestPrice"></p>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+
+        <section class="charts">
+
+            <div class="chart-box">
+                <h3>📊 Crop Price Trend Analysis</h3>
+
+                <p class="chart-description">
+                    Compare crop prices over the available three days.
+                </p>
+
+                <select id="cropSelect">
+                    <option value="">Select a crop</option>
+                </select>
+
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <h3>⚖️ MSP vs Market Price</h3>
+
+                <p class="chart-description">
+                    Compare Minimum Support Price with the latest market price.
+                </p>
+
+                <div class="msp-container">
+                    <canvas id="mspChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+        <!-- AI MARKET INSIGHTS -->
+
+        <section class="table-box">
+
+            <h3>🤖 AI Market Insights</h3>
+
+            <p class="chart-description">
+                Automatic observations based on the available market price and MSP data.
+            </p>
+
+            <div id="marketInsights">
+                <p>Generating market insights...</p>
+            </div>
+
+        </section>
+
+
+        <!-- CROP ARRIVAL AND PRICE INSIGHTS -->
+
+        <section class="table-box arrival-section">
+
+            <h3>🚚 Crop Arrival & Price Insights</h3>
+
+            <p class="chart-description">
+                View the available three-day price and arrival movement for a selected crop.
+            </p>
+
+            <div class="arrival-controls">
+
+                <label for="arrivalCropSelect">
+                    Choose Crop
+                </label>
+
+                <select id="arrivalCropSelect">
+                    <option value="">Loading crops...</option>
+                </select>
+
+            </div>
+
+            <div id="arrivalInsights" aria-live="polite">
+                <p>Loading crop arrival insights...</p>
+            </div>
+
+        </section>
+
+
+        <!-- CROP PRICE COMPARISON TABLE -->
+
+        <section class="table-box">
+
+            <div class="table-header">
+
+                <h3>📋 Crop Price Comparison</h3>
+
+                <span class="table-count" id="tableCount">
+                    Loading records...
+                </span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Crop Name</th>
+                            <th>Market Price</th>
+                            <th>MSP</th>
+                            <th>Price Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="mspTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- MARKET COMPARISON -->
+
+        <section class="table-box">
+
+            <h3>🌾 AI Market Comparison</h3>
+
+            <p class="chart-description">
+                Compare recorded crop prices across markets in the selected district.
+            </p>
+
+            <div class="comparison-controls">
+
+               <select id="comparisonCrop">
+    <option value="">Loading crops...</option>
+</select>
+
+<select id="comparisonDistrict">
+    <option value="">Loading districts...</option>
+</select>
+
+                <button type="button" onclick="compareMarkets()">
+                    Compare Markets
+                </button>
+
+            </div>
+
+            <div id="marketComparisonResult">
+                <p>Enter a crop and district to compare market prices.</p>
+            </div>
+
+            <div style="height:300px; position:relative; margin-top:20px;">
+                <canvas id="marketComparisonChart"></canvas>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        AgriConnect AI | Agricultural Market Intelligence Module
+    </footer>
+
+
+    <script>
+
+        let trendData = [];
+        let trendChart = null;
+        let mspChart = null;
+
+        const formatCurrency = value =>
+            "₹" + Number(value).toLocaleString("en-IN", {
+                maximumFractionDigits: 2
+            });
+
+
+        // LOAD DASHBOARD DATA
+
+        async function loadDashboard() {
+
+            try {
+
+                const [
+                    summaryResponse,
+                    trendResponse,
+                    mspResponse
+                ] = await Promise.all([
+                    fetch("/api/summary"),
+                    fetch("/api/price-trends"),
+                    fetch("/api/msp-comparison")
+                ]);
+
+                if (
+                    !summaryResponse.ok ||
+                    !trendResponse.ok ||
+                    !mspResponse.ok
+                ) {
+                    throw new Error("Unable to load dashboard data.");
+                }
+
+                const summary = await summaryResponse.json();
+
+                trendData = await trendResponse.json();
+
+                const mspData = await mspResponse.json();
+
+
+                // UPDATE KPI CARDS
+
+                document.getElementById("totalCrops").textContent =
+                    summary.total_crops;
+
+                document.getElementById("categories").textContent =
+                    summary.total_categories;
+
+                document.getElementById("averagePrice").textContent =
+                    formatCurrency(summary.average_price);
+
+                document.getElementById("highestCrop").textContent =
+                    summary.highest_price_crop;
+
+                document.getElementById("highestPrice").textContent =
+                    formatCurrency(summary.highest_price) + " / Quintal";
+
+                document.getElementById("lowestCrop").textContent =
+                    summary.lowest_price_crop;
+
+                document.getElementById("lowestPrice").textContent =
+                    formatCurrency(summary.lowest_price) + " / Quintal";
+
+
+                // LOAD CHARTS AND TABLE
+
+                loadCropDropdown();
+
+                loadArrivalCropDropdown();
+
+                loadMSPChart(mspData);
+
+                loadMSPTable(mspData);
+
+                loadMarketInsights(mspData, summary);
+
+            }
+
+            catch (error) {
+
+                document.getElementById("error").textContent =
+                    "⚠ " + error.message;
+
+            }
+
+        }
+
+
+        // CROP DROPDOWN
+
+        function loadCropDropdown() {
+
+            const dropdown =
+                document.getElementById("cropSelect");
+
+            dropdown.innerHTML =
+                '<option value="">Select a crop</option>';
+
+            trendData.forEach(crop => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = crop.Commodity;
+
+                option.textContent = crop.Commodity;
+
+                dropdown.appendChild(option);
+
+            });
+
+            dropdown.addEventListener("change", function () {
+
+                loadTrendChart(this.value);
+
+            });
+
+            if (trendData.length > 0) {
+
+                dropdown.value = trendData[0].Commodity;
+
+                loadTrendChart(trendData[0].Commodity);
+
+            }
+
+        }
+
+
+        // CROP PRICE TREND CHART
+
+        function loadTrendChart(cropName) {
+
+            const crop = trendData.find(
+                item => item.Commodity === cropName
+            );
+
+            if (!crop) return;
+
+            const prices = [
+                crop["Price on 26 Nov, 2026"],
+                crop["Price on 27 Nov, 2026"],
+                crop["Price on 28 Nov, 2026"]
+            ];
+
+            if (trendChart) {
+                trendChart.destroy();
+            }
+
+            trendChart = new Chart(
+                document.getElementById("trendChart"),
+                {
+                    type: "line",
+
+                    data: {
+                        labels: [
+                            "26 Nov",
+                            "27 Nov",
+                            "28 Nov"
+                        ],
+
+                        datasets: [{
+                            label: "Price per Quintal (₹)",
+
+                            data: prices,
+
+                            borderColor: "#27834a",
+
+                            backgroundColor: "rgba(39,131,74,0.13)",
+
+                            borderWidth: 3,
+
+                            pointBackgroundColor: "#27834a",
+
+                            pointRadius: 5,
+
+                            pointHoverRadius: 7,
+
+                            fill: true,
+
+                            tension: 0.35,
+
+                            spanGaps: false
+                        }]
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+
+                        plugins: {
+                            legend: {
+                                position: "top"
+                            }
+                        },
+
+                        scales: {
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: "Price (₹)"
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+        }
+
+
+        // MSP COMPARISON CHART
+
+        function loadMSPChart(data) {
+
+            if (mspChart) {
+                mspChart.destroy();
+            }
+
+            mspChart = new Chart(
+                document.getElementById("mspChart"),
+                {
+                    type: "bar",
+
+                    data: {
+                        labels: data.map(item => item.Commodity),
+
+                        datasets: [
+
+                            {
+                                label: "MSP",
+
+                                data: data.map(item =>
+                                    item["MSP (Rs./Quintal) 2026-27"]
+                                ),
+
+                                backgroundColor: "#e6ae45",
+
+                                borderRadius: 5,
+
+                                barThickness: 12
+                            },
+
+                            {
+                                label: "Market Price",
+
+                                data: data.map(item =>
+                                    item["Price on 28 Nov, 2026"]
+                                ),
+
+                                backgroundColor: "#368b55",
+
+                                borderRadius: 5,
+
+                                barThickness: 12
+                            }
+
+                        ]
+                    },
+
+                    options: {
+
+                        indexAxis: "y",
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+
+                        plugins: {
+
+                            legend: {
+                                position: "top"
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label +
+                                            ": " +
+                                            formatCurrency(context.raw);
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+
+                            x: {
+                                beginAtZero: true,
+
+                                title: {
+                                    display: true,
+                                    text: "Price per Quintal (₹)"
+                                }
+                            },
+
+                            y: {
+                                ticks: {
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+            );
+
+        }
+
+
+        // MSP COMPARISON TABLE
+
+        function loadMSPTable(data) {
+
+            const table =
+                document.getElementById("mspTable");
+
+            table.innerHTML = "";
+
+            document.getElementById("tableCount").textContent =
+                data.length + " crops";
+
+            data.forEach(item => {
+
+                const row =
+                    document.createElement("tr");
+
+                const crop =
+                    document.createElement("td");
+
+                crop.textContent = item.Commodity;
+
+
+                const marketPrice =
+                    document.createElement("td");
+
+                marketPrice.textContent =
+                    formatCurrency(
+                        item["Price on 28 Nov, 2026"]
+                    );
+
+
+                const msp =
+                    document.createElement("td");
+
+                msp.textContent =
+                    formatCurrency(
+                        item["MSP (Rs./Quintal) 2026-27"]
+                    );
+
+
+                const status =
+                    document.createElement("td");
+
+                status.textContent =
+                    item["Price Status"];
+
+                if (item["Price Status"] === "Above MSP") {
+                    status.className = "above";
+                }
+
+                else if (item["Price Status"] === "Below MSP") {
+                    status.className = "below";
+                }
+
+                else {
+                    status.className = "equal";
+                }
+
+
+                row.append(
+                    crop,
+                    marketPrice,
+                    msp,
+                    status
+                );
+
+                table.appendChild(row);
+
+            });
+
+        }
+
+
+        // AI MARKET INSIGHTS
+
+        function loadMarketInsights(data, summary) {
+
+            const above = data.filter(
+                item => item["Price Status"] === "Above MSP"
+            );
+
+            const below = data.filter(
+                item => item["Price Status"] === "Below MSP"
+            );
+
+            const equal = data.filter(
+                item => item["Price Status"] === "Equal to MSP"
+            );
+
+            const container =
+                document.getElementById("marketInsights");
+
+            container.innerHTML = `
+
+                <div class="insight-grid">
+
+                    <div class="insight-card">
+                        <h4>📈 Above MSP</h4>
+                        <p>
+                            ${above.length} crops are currently selling above their MSP.
+                        </p>
+                    </div>
+
+                    <div class="insight-card">
+                        <h4>📉 Below MSP</h4>
+                        <p>
+                            ${below.length} crops are currently selling below their MSP.
+                        </p>
+                    </div>
+
+                    <div class="insight-card">
+                        <h4>⚖️ Equal to MSP</h4>
+                        <p>
+                            ${equal.length} crops are selling at their MSP.
+                        </p>
+                    </div>
+
+                    <div class="insight-card">
+                        <h4>🏆 Highest Market Price</h4>
+                        <p>
+                            ${summary.highest_price_crop}<br>
+                            ${formatCurrency(summary.highest_price)} per quintal
+                        </p>
+                    </div>
+
+                    <div class="insight-card">
+                        <h4>🌱 Lowest Market Price</h4>
+                        <p>
+                            ${summary.lowest_price_crop}<br>
+                            ${formatCurrency(summary.lowest_price)} per quintal
+                        </p>
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+        // CROP ARRIVAL AND PRICE INSIGHTS
+
+        async function loadArrivalInsights(cropName) {
+
+            const container =
+                document.getElementById("arrivalInsights");
+
+            if (!cropName) {
+
+                container.innerHTML =
+                    "<p>Please select a crop.</p>";
+
+                return;
+
+            }
+
+            container.innerHTML =
+                "<p>Loading arrival and price insights...</p>";
+
+            try {
+
+                const response = await fetch(
+                    "/api/market/arrival-insights?crop_name=" +
+                    encodeURIComponent(cropName)
+                );
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to load arrival insights."
+                    );
+
+                }
+
+                const result = await response.json();
+
+                const prices = result.prices || [];
+
+                const arrivals = result.arrivals || [];
+
+                const labels = [
+                    "26 Nov",
+                    "27 Nov",
+                    "28 Nov"
+                ];
+
+
+                const priceCards = labels.map((label, i) => `
+
+                    <div class="arrival-stat">
+
+                        <span>Price - ${label}</span>
+
+                        <strong>
+                            ${prices[i] == null
+                                ? "N/A"
+                                : formatCurrency(prices[i])}
+                        </strong>
+
+                        <span>Per quintal</span>
+
+                    </div>
+
+                `).join("");
+
+
+                const arrivalCards = labels.map((label, i) => `
+
+                    <div class="arrival-stat">
+
+                        <span>Arrival - ${label}</span>
+
+                        <strong>
+                            ${arrivals[i] == null
+                                ? "N/A"
+                                : Number(arrivals[i]).toLocaleString(
+                                    "en-IN",
+                                    { maximumFractionDigits: 2 }
+                                )}
+                        </strong>
+
+                        <span>As reported in dataset</span>
+
+                    </div>
+
+                `).join("");
+
+
+                container.innerHTML = `
+
+                    <div class="arrival-insight">
+
+                        <strong>
+                            ${result.crop_name || cropName}:
+                        </strong>
+
+                        ${result.insight ||
+                            "No additional insight available."}
+
+                    </div>
+
+
+                    <div class="arrival-stats">
+
+                        <div class="arrival-stat">
+
+                            <span>Overall Price Movement</span>
+
+                            <strong>
+                                ${result.price_trend || "N/A"}
+                            </strong>
+
+                        </div>
+
+
+                        <div class="arrival-stat">
+
+                            <span>Overall Arrival Movement</span>
+
+                            <strong>
+                                ${result.arrival_trend || "N/A"}
+                            </strong>
+
+                        </div>
+
+
+                        ${priceCards}
+
+                        ${arrivalCards}
+
+                    </div>
+
+
+                    <p class="arrival-note">
+
+                        Data Date:
+                        ${result.data_date || "Not specified"}.
+
+                        ${result.data_note || ""}
+
+                    </p>
+
+                `;
+
+            }
+
+            catch (error) {
+
+                container.innerHTML =
+                    `<p>⚠ ${error.message}</p>`;
+
+            }
+
+        }
+
+
+        // LOAD ARRIVAL CROP DROPDOWN
+
+        function loadArrivalCropDropdown() {
+
+            const dropdown =
+                document.getElementById("arrivalCropSelect");
+
+            dropdown.innerHTML =
+                '<option value="">Select a crop</option>';
+
+
+            trendData.forEach(crop => {
+
+                const option =
+                    document.createElement("option");
+
+                option.value = crop.Commodity;
+
+                option.textContent = crop.Commodity;
+
+                dropdown.appendChild(option);
+
+            });
+
+
+            dropdown.addEventListener("change", function () {
+
+                loadArrivalInsights(this.value);
+
+            });
+
+
+            if (trendData.length > 0) {
+
+                dropdown.value = trendData[0].Commodity;
+
+                loadArrivalInsights(trendData[0].Commodity);
+
+            }
+
+        }
+        // MARKET COMPARISON
+
+        let marketComparisonChart = null;
+
+        async function compareMarkets() {
+
+            const cropName =
+                document.getElementById("comparisonCrop").value.trim();
+
+            const district =
+                document.getElementById("comparisonDistrict").value.trim();
+
+            const container =
+                document.getElementById("marketComparisonResult");
+
+
+            if (!cropName || !district) {
+
+                container.textContent =
+                    "Please enter both crop name and district.";
+
+                return;
+
+            }
+
+
+            container.textContent =
+                "Loading market comparison...";
+
+
+            try {
+
+                const response = await fetch(
+                    `/api/market-comparison?crop_name=${encodeURIComponent(cropName)}&district=${encodeURIComponent(district)}`
+                );
+
+                const result = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.error || "Unable to compare markets."
+                    );
+
+                }
+
+
+                const markets = result.markets || [];
+
+
+                if (markets.length === 0) {
+
+                    container.textContent =
+                        "No market data available.";
+
+                    return;
+
+                }
+
+
+                const formatPrice = value =>
+                    Number(value).toLocaleString("en-IN", {
+                        style: "currency",
+                        currency: "INR",
+                        maximumFractionDigits: 2
+                    });
+
+
+                container.innerHTML = `
+
+                    <h3>${result.crop_name} - ${result.district}</h3>
+
+                    <p>
+                        Highest recorded modal price:
+
+                        <strong>
+                            ${result.highest_modal_price_market.market}
+                            (${formatPrice(
+                                result.highest_modal_price_market.modal_price
+                            )})
+                        </strong>
+                    </p>
+
+                    <table class="comparison-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Market</th>
+                                <th>Minimum Price</th>
+                                <th>Maximum Price</th>
+                                <th>Modal Price</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            ${markets.map(market => `
+
+                                <tr>
+
+                                    <td>${market.market}</td>
+
+                                    <td>${formatPrice(market.min_price)}</td>
+
+                                    <td>${formatPrice(market.max_price)}</td>
+
+                                    <td>
+                                        <strong>
+                                            ${formatPrice(market.modal_price)}
+                                        </strong>
+                                    </td>
+
+                                </tr>
+
+                            `).join("")}
+
+                        </tbody>
+
+                    </table>
+
+                    <p>${result.recommendation}</p>
+
+                    <small>
+
+                        Recorded date: ${result.recorded_date}<br>
+
+                        ${result.data_note}
+
+                    </small>
+
+                `;
+
+
+                // UPDATE MARKET COMPARISON CHART
+
+                if (marketComparisonChart) {
+
+                    marketComparisonChart.destroy();
+
+                }
+
+
+                marketComparisonChart = new Chart(
+
+                    document.getElementById("marketComparisonChart"),
+
+                    {
+
+                        type: "bar",
+
+                        data: {
+
+                            labels: markets.map(
+                                market => market.market
+                            ),
+
+                            datasets: [{
+
+                                label: "Modal Price per Quintal (₹)",
+
+                                data: markets.map(
+                                    market => market.modal_price
+                                ),
+
+                                backgroundColor: "#368b55",
+
+                                borderRadius: 6
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            plugins: {
+
+                                legend: {
+                                    display: true
+                                }
+
+                            },
+
+                            scales: {
+
+                                y: {
+                                    beginAtZero: true
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                );
+
+            }
+
+            catch (error) {
+
+                container.textContent =
+                    "Error: " + error.message;
+
+            }
+
+        }
+
+
+        // START DASHBOARD
+
+        loadDashboard();
+        loadMarketComparisonOptions();
+        async function loadMarketComparisonOptions() {
+    const cropSelect = document.getElementById("comparisonCrop");
+    const districtSelect = document.getElementById("comparisonDistrict");
+
+    try {
+        const response = await fetch("/api/market-comparison/options");
+
+        if (!response.ok) {
+            throw new Error("Unable to load options");
+        }
+
+        const data = await response.json();
+
+        // Load crops
+        cropSelect.innerHTML = '<option value="">Select Crop</option>';
+
+        data.crops.forEach(crop => {
+            const option = document.createElement("option");
+            option.value = crop;
+            option.textContent = crop;
+            cropSelect.appendChild(option);
+        });
+
+        // Load districts
+        districtSelect.innerHTML = '<option value="">Select District</option>';
+
+        data.districts.forEach(district => {
+            const option = document.createElement("option");
+            option.value = district;
+            option.textContent = district;
+            districtSelect.appendChild(option);
+        });
+
+        // Select Shivamogga by default if available
+        if (data.districts.includes("Shivamogga")) {
+            districtSelect.value = "Shivamogga";
+        }
+
+    } catch (error) {
+        console.error("Dropdown loading error:", error);
+        cropSelect.innerHTML = '<option value="">Failed to load crops</option>';
+        districtSelect.innerHTML = '<option value="">Failed to load districts</option>';
+    }
+}
+    </script>
+
+</body>
+
+</html>
